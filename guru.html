@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Guru - Bagikan Tugas</title>
+    <style>
+        :root {
+            --primary: #4c1d95;
+            --secondary: #6d28d9;
+            --accent: #8b5cf6;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-gray: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover { background: #ef4444; border-color: #ef4444; }
+
+        .main-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Profile Banner Guru */
+        .header-profile-box {
+            background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(109, 40, 217, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .avatar-placeholder {
+            width: 70px;
+            height: 70px;
+            background: white;
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .profile-info h1 { margin: 0 0 5px 0; font-size: 1.8rem; }
+        .profile-info p { margin: 4px 0; opacity: 0.9; font-size: 0.95rem; }
+
+        /* Form Buat Tugas */
+        .card-tugas {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .card-tugas h2 { margin-top: 0; font-size: 1.4rem; color: var(--primary); }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        
+        .form-group select, .form-group textarea, .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea { resize: vertical; min-height: 100px; }
+
+        .btn-submit {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { background: var(--primary); }
+        .btn-submit:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        /* Status Uploading */
+        #upload-status {
+            display: none;
+            font-weight: bold;
+            color: var(--accent);
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* Riwayat Tugas */
+        .riwayat-section { margin-top: 20px; }
+        .tugas-item {
+            background: white;
+            border-left: 5px solid var(--accent);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tugas-info p { margin: 3px 0; }
+        .pdf-link {
+            background: #f3e8ff;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .pdf-link:hover { background: #e9d5ff; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="navbar-brand">👨‍🏫 Panel Dashboard Guru</div>
+    <button class="logout-btn" onclick="logout()">Keluar Akun</button>
+</div>
+
+<div class="main-container">
+    <div class="header-profile-box">
+        <div class="avatar-placeholder">G</div>
+        <div class="profile-info">
+            <h1 id="view-guru-email">Memuat Akun...</h1>
+            <p id="view-guru-mengajar">📍 Fokus Kelas: - | Jurusan: -</p>
+        </div>
+    </div>
+
+    <div class="card-tugas">
+        <h2>📝 Buat & Bagikan Tugas Baru</h2>
+        <form id="form-buat-tugas" onsubmit="kirimTugas(event)">
+            <div class="form-group">
+                <label for="select-mapel">Pilih Mata Pelajaran Anda:</label>
+                <select id="select-mapel" required>
+                    </select>
+            </div>
+            <div class="form-group">
+                <label for="deskripsi-tugas">Petunjuk / Deskripsi Tugas:</label>
+                <textarea id="deskripsi-tugas" placeholder="Tuliskan instruksi pengerjaan tugas di sini..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="file-pdf">Upload Dokumen Soal (Wajib .PDF):</label>
+                <input type="file" id="file-pdf" accept=".pdf" required>
+            </div>
+            <button type="submit" id="btn-kirim-tugas" class="btn-submit">Publish Tugas ke Siswa 🚀</button>
+            <div id="upload-status">⏳ Sedang mengunggah dokumen PDF ke Firebase...</div>
+        </form>
+    </div>
+
+    <div class="riwayat-section">
+        <h3>📋 Riwayat Tugas Yang Anda Kirim</h3>
+        <div id="tempat-riwayat-tugas">
+            <span class="text-gray" style="font-style: italic;">Belum ada tugas yang dikirim hari ini.</span>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AlzaSyBhMZjfsgB7HMrtxjU4ei_c3rBOKGHgKM8",
+        authDomain: "itulah-92c9e.firebaseapp.com",
+        databaseURL: "https://itulah-92c9e-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "itulah-92c9e",
+        storageBucket: "itulah-92c9e.firebasestorage.app",
+        messagingSenderId: "366031471993",
+        appId: "1:366031471993:web:5da6e29ddc7ceeb670dba8",
+        measurementId: "G-61YZZV4CZT"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const storage = firebase.storage();
+
+    const dataGuru = JSON.parse(localStorage.getItem('guruAktif'));
+
+    if (!dataGuru) {
+        alert("Akses ditolak! Anda belum login sebagai guru.");
+        window.location.href = 'pendaftaran.html';
+    } else {
+        document.getElementById('view-guru-email').innerText = dataGuru.gmail;
+        document.getElementById('view-guru-mengajar').innerText = `📍 Mengajar Kelas ${dataGuru.kelasDimasuki} | Jurusan ${dataGuru.jurusan.toUpperCase()}`;
+
+        // Masukkan daftar mapel guru ke dalam dropdown pilihan secara otomatis
+        const selectMapel = document.getElementById('select-mapel');
+        dataGuru.mapel.forEach(m => {
+            let opt = document.createElement('option');
+            opt.value = m;
+            opt.innerText = m;
+            selectMapel.appendChild(opt);
+        });
+
+        tampilkanRiwayatTugas();
+    }
+
+    function logout() {
+        localStorage.removeItem('guruAktif');
+        window.location.href = 'pendaftaran.html';
+    }
+
+    function kirimTugas(e) {
+        e.preventDefault();
+
+        const mapelTerpilih = document.getElementById('select-mapel').value;
+        const deskripsi = document.getElementById('deskripsi-tugas').value;
+        const filePdf = document.getElementById('file-pdf').files[0];
+        
+        const btnSubmit = document.getElementById('btn-kirim-tugas');
+        const statusText = document.getElementById('upload-status');
+
+        if (!filePdf) {
+            alert("Harap masukkan file PDF tugas!");
+            return;
+        }
+
+        // Kunci tombol agar tidak diklik dua kali saat proses upload berlangsung
+        btnSubmit.disabled = true;
+        statusText.style.display = "block";
+
+        // Alamat folder penyimpanan berkas di Firebase Storage
+        const namaFileUnik = `${Date.now()}_${filePdf.name}`;
+        const storageRef = storage.ref(`tugas_pdf/${dataGuru.kelasDimasuki}/${dataGuru.jurusan.toLowerCase()}/${namaFileUnik}`);
+
+        // 1. Upload berkas PDF ke Firebase Storage
+        storageRef.put(filePdf)
+        .then(snapshot => snapshot.ref.getDownloadURL()) // Ambil Link URL download setelah berhasil
+        .then(downloadUrl => {
+            
+            // 2. Simpan informasi teks dan link PDF tersebut ke Realtime Database
+            const folderDatabasePath = `tugas/${dataGuru.kelasDimasuki}/${dataGuru.jurusan.toLowerCase()}/${mapelTerpilih}`;
+            const tugasBaruRef = database.ref(folderDatabasePath).push();
+
+            return tugasBaruRef.set({
+                teksSoal: deskripsi,
+                pdfUrl: downloadUrl,
+                namaPdf: filePdf.name,
+                guruPengajar: dataGuru.gmail,
+                timestamp: new Date().toISOString()
+            });
+        })
+        .then(() => {
+            alert("Sukses! Tugas dan Dokumen PDF berhasil didistribusikan ke siswa.");
+            document.getElementById('form-buat-tugas').reset();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Gagal mengirim tugas: " + err.message);
+        })
+        .finally(() => {
+            // Kembalikan status tombol seperti semula
+            btnSubmit.disabled = false;
+            statusText.style.display = "none";
+        });
+    }
+
+    function tampilkanRiwayatTugas() {
+        const tempatRiwayat = document.getElementById('tempat-riwayat-tugas');
+        
+        // Memantau seluruh tugas yang berada di cakupan Kelas dan Jurusan milik Guru ini
+        database.ref(`tugas/${dataGuru.kelasDimasuki}/${dataGuru.jurusan.toLowerCase()}`).on('value', (snapshot) => {
+            if (snapshot.exists()) {
+                tempatRiwayat.innerHTML = "";
+                
+                snapshot.forEach(mapelNode => {
+                    mapelNode.forEach(soalNode => {
+                        const tugas = soalNode.val();
+                        
+                        // Hanya tampilkan tugas yang diupload oleh guru bersangkutan
+                        if (tugas.guruPengajar === dataGuru.gmail) {
+                            const div = document.createElement('div');
+                            div.className = 'tugas-item';
+                            div.innerHTML = `
+                                <div class="tugas-info">
+                                    <p><strong>Subject:</strong> ${mapelNode.key}</p>
+                                    <p><strong>Instruksi:</strong> ${tugas.teksSoal}</p>
+                                    <p style="font-size:0.8rem; color:#64748b;">📄 ${tugas.namaPdf}</p>
+                                </div>
+                                <a href="${tugas.pdfUrl}" target="_blank" class="pdf-link">👁️ Lihat File</a>
+                            `;
+                            tempatRiwayat.appendChild(div);
+                        }
+                    });
+                });
+            }
+        });
+    }
+</script>
+</body>
+</html>
